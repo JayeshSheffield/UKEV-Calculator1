@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EV Affordability Calculator - UKEV B9 Economics</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d1b2a;
+    font-family: Verdana, sans-serif;
+    color: #e0e1dd;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .page-title {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #778da9;
+    margin-bottom: 0.4rem;
+  }
+
+  .page-sub {
+    font-size: 22px;
+    color: #e0e1dd;
+    margin-bottom: 2rem;
+    line-height: 1.3;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #778da9;
+    margin-bottom: 0.6rem;
+  }
+
+  .input-card {
+    background: #1b263b;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid #415a77;
+  }
+
+  .pound-wrap {
+    display: flex;
+    align-items: center;
+    background: #0d1b2a;
+    border-radius: 8px;
+    border: 1px solid #415a77;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .pound-sym {
+    padding: 0 14px;
+    color: #778da9;
+    font-size: 20px;
+  }
+
+  #incomeInput {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e0e1dd;
+    font-size: 22px;
+    font-family: Verdana, sans-serif;
+    padding: 10px 0;
+    width: 100%;
+  }
+
+  #incomeInput::placeholder { color: #415a77; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .sl-label { font-size: 12px; color: #778da9; white-space: nowrap; }
+
+  #incomeSlider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: #415a77;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #incomeSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #778da9;
+    cursor: pointer;
+    border: 2px solid #e0e1dd;
+  }
+
+  #incomeSlider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #778da9;
+    cursor: pointer;
+    border: 2px solid #e0e1dd;
+  }
+
+  .net-line {
+    font-size: 12px;
+    color: #778da9;
+    margin-bottom: 1rem;
+  }
+
+  .net-line span { color: #e0e1dd; }
+
+  .rate-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .rate-label { font-size: 12px; color: #778da9; margin-right: 2px; }
+
+  .rbtn {
+    background: #0d1b2a;
+    border: 1px solid #415a77;
+    border-radius: 6px;
+    color: #778da9;
+    font-size: 12px;
+    padding: 5px 14px;
+    cursor: pointer;
+    font-family: Verdana, sans-serif;
+    transition: all 0.15s;
+  }
+
+  .rbtn:hover { background: #1b263b; border-color: #778da9; }
+  .rbtn.on { background: #415a77; border-color: #778da9; color: #e0e1dd; }
+
+  .cars-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .car-card {
+    border-radius: 10px;
+    padding: 1.25rem;
+    border: 1px solid #415a77;
+  }
+
+  .car-card.ev { background: #1b263b; }
+  .car-card.ice { background: #0f1f0f; border-color: #2d4a1e; }
+
+  .car-tag {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .car-tag.ev { color: #778da9; }
+  .car-tag.ice { color: #5a8a3a; }
+
+  .car-model { font-size: 12px; color: #778da9; margin-bottom: 10px; }
+  .car-model.ice { color: #5a8a3a; }
+
+  .car-num {
+    font-size: 38px;
+    font-family: Verdana, sans-serif;
+    color: #e0e1dd;
+    line-height: 1;
+  }
+
+  .car-unit { font-size: 12px; color: #778da9; margin-top: 4px; }
+
+  .car-price {
+    font-size: 11px;
+    color: #415a77;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #415a77;
+  }
+
+  .car-price.ice { border-color: #2d4a1e; color: #3a6a1e; }
+
+  .compare-card {
+    background: #1b263b;
+    border-radius: 10px;
+    padding: 1.25rem;
+    border: 1px solid #415a77;
+    margin-bottom: 1.25rem;
+  }
+
+  .compare-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .compare-cols { display: flex; gap: 8px; }
+
+  .col-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+
+  .col-badge.ev { background: #415a77; color: #e0e1dd; }
+  .col-badge.ice { background: #2d4a1e; color: #a0d070; }
+
+  .crow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(65,90,119,0.25);
+    font-size: 13px;
+  }
+
+  .crow:last-child { border-bottom: none; }
+  .crow-lbl { color: #778da9; }
+  .crow-vals { display: flex; gap: 24px; }
+  .ev-val { color: #e0e1dd; min-width: 64px; text-align: right; }
+  .ice-val { color: #7aba4a; min-width: 64px; text-align: right; }
+
+  .total-row {
+    background: #0d1b2a;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .total-lbl { font-size: 12px; color: #778da9; }
+  .total-nums { display: flex; gap: 20px; }
+  .total-ev { font-size: 16px; color: #e0e1dd; font-family: Verdana, sans-serif; }
+  .total-ice { font-size: 16px; color: #7aba4a; font-family: Verdana, sans-serif; }
+
+  .insight-card {
+    background: #0d1b2a;
+    border-radius: 10px;
+    padding: 1.25rem;
+    border: 1px solid #415a77;
+    margin-bottom: 1.25rem;
+  }
+
+  .insight-text {
+    font-size: 13px;
+    color: #778da9;
+    line-height: 1.8;
+  }
+
+  .insight-text span { color: #e0e1dd; }
+
+  .ved-note {
+    background: #1b263b;
+    border-left: 3px solid #778da9;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 12px;
+    color: #778da9;
+    line-height: 1.7;
+  }
+
+  .ved-note span { color: #e0e1dd; }
+
+  .sources {
+    background: #1b263b;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    border: 1px solid #415a77;
+    margin-bottom: 1.5rem;
+  }
+
+  .sources-title {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #415a77;
+    margin-bottom: 0.6rem;
+  }
+
+  .sources-list {
+    font-size: 11px;
+    color: #415a77;
+    line-height: 2;
+  }
+
+  .sources-list span { color: #778da9; }
+
+  .footer {
+    font-size: 11px;
+    color: #415a77;
+    text-align: center;
+    padding-top: 1rem;
+    border-top: 1px solid #1b263b;
+  }
+
+  @media (max-width: 480px) {
+    .cars-grid { grid-template-columns: 1fr; }
+    .car-num { font-size: 30px; }
+    .crow-vals { gap: 12px; }
+    .ev-val, .ice-val { min-width: 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <p class="page-title">UKEV - B9 Economics</p>
+  <p class="page-sub">EV Affordability Calculator</p>
+
+  <p class="section-label">Your annual gross income</p>
+  <div class="input-card">
+    <div class="pound-wrap">
+      <span class="pound-sym">£</span>
+      <input type="number" id="incomeInput" placeholder="35,000" min="10000" max="200000" value="35000">
+    </div>
+    <div class="slider-row">
+      <span class="sl-label">£10k</span>
+      <input type="range" id="incomeSlider" min="10000" max="150000" step="500" value="35000">
+      <span class="sl-label">£150k</span>
+    </div>
+    <div class="net-line" id="netLine"></div>
+    <div class="rate-row">
+      <span class="rate-label">Monthly savings rate:</span>
+      <button class="rbtn" data-r="5">5%</button>
+      <button class="rbtn on" data-r="10">10%</button>
+      <button class="rbtn" data-r="15">15%</button>
+      <button class="rbtn" data-r="20">20%</button>
+    </div>
+  </div>
+
+  <p class="section-label">Time to save full purchase price</p>
+  <div class="cars-grid">
+    <div class="car-card ev">
+      <div class="car-tag ev">Electric vehicle</div>
+      <div class="car-model">Average new EV (2025)</div>
+      <div class="car-num" id="evNum">-</div>
+      <div class="car-unit" id="evUnit"></div>
+      <div class="car-price">Average list price: £46,000</div>
+    </div>
+    <div class="car-card ice">
+      <div class="car-tag ice">Petrol / diesel</div>
+      <div class="car-model ice">Average new ICE (2025)</div>
+      <div class="car-num" id="iceNum">-</div>
+      <div class="car-unit" id="iceUnit"></div>
+      <div class="car-price ice">Average list price: £28,000</div>
+    </div>
+  </div>
+
+  <p class="section-label" style="margin-top: 0.5rem;">3-year total cost of ownership</p>
+  <div class="compare-card">
+    <div class="compare-header">
+      <span class="section-label" style="margin:0;">Breakdown</span>
+      <div class="compare-cols">
+        <span class="col-badge ev">EV</span>
+        <span class="col-badge ice">ICE</span>
+      </div>
+    </div>
+    <div class="crow">
+      <span class="crow-lbl">Purchase price</span>
+      <div class="crow-vals"><span class="ev-val">£46,000</span><span class="ice-val">£28,000</span></div>
+    </div>
+    <div class="crow">
+      <span class="crow-lbl">Fuel / charging (3 yr)</span>
+      <div class="crow-vals"><span class="ev-val">£1,500</span><span class="ice-val">£5,250</span></div>
+    </div>
+    <div class="crow">
+      <span class="crow-lbl">Servicing (3 yr)</span>
+      <div class="crow-vals"><span class="ev-val">£495</span><span class="ice-val">£615</span></div>
+    </div>
+    <div class="crow">
+      <span class="crow-lbl">Road tax / VED (3 yr)</span>
+      <div class="crow-vals"><span class="ev-val">£1,860</span><span class="ice-val">£900</span></div>
+    </div>
+    <div class="total-row">
+      <span class="total-lbl">3-year total</span>
+      <div class="total-nums">
+        <span class="total-ev">£49,855 EV</span>
+        <span class="total-ice">£34,765 ICE</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-card">
+    <p class="insight-text" id="insightText"></p>
+  </div>
+
+  <div class="ved-note">
+    <span>Note on VED (April 2025):</span> EVs with a list price above £40,000 now pay the HMRC Expensive Car Supplement - £620/year for the first five years. The average new EV at £46,000 triggers this charge, meaning EVs now pay <span>more</span> in road tax than most ICE cars. This significantly narrows a tax advantage EVs previously held and is a direct result of the UK government seeking to replace lost fuel duty revenue.
+  </div>
+
+  <div class="sources">
+    <p class="sources-title">Data sources</p>
+    <div class="sources-list">
+      <span>EV average price £46,000</span> - RAC / heycar (2025)<br>
+      <span>ICE average price £28,000</span> - heycar mid-range estimate (2025)<br>
+      <span>EV charging £500/yr</span> - home &amp; public charging mix, OZEV benchmarks<br>
+      <span>Petrol £1,750/yr</span> - 10,000 miles, 35 mpg, £1.35/litre (RAC Fuel Watch, Oct 2025)<br>
+      <span>Servicing: EV £165/yr, ICE £205/yr</span> - heycar servicing cost analysis (2025)<br>
+      <span>EV VED £620/yr</span> - HMRC: £180 standard rate + Expensive Car Supplement (list price &gt; £40k), from April 2025<br>
+      <span>ICE VED £300/yr</span> - HMRC VED Band D average (2025/26)<br>
+      <span>Income tax &amp; NI</span> - HMRC rates and thresholds 2025/26
+    </div>
+  </div>
+
+  <p class="footer">UKEV - B9 Economics &nbsp;·&nbsp; Data accurate as of March 2026</p>
+
+</div>
+
+<script>
+  const EV_PRICE = 46000;
+  const ICE_PRICE = 28000;
+  const PA = 12570;
+  let rate = 10;
+
+  function netMonthly(g) {
+    let tax = 0;
+    if (g > PA) {
+      const t = g - PA;
+      tax = Math.min(t, 37700) * 0.20
+          + Math.min(Math.max(t - 37700, 0), 74870) * 0.40
+          + Math.max(t - 112570, 0) * 0.45;
+    }
+    let ni = 0;
+    if (g > PA) {
+      ni = Math.min(Math.max(g - PA, 0), 37700) * 0.08
+         + Math.max(g - 50270, 0) * 0.02;
+    }
+    return Math.round((g - tax - ni) / 12);
+  }
+
+  function fmt(months) {
+    if (months < 1) return { n: '< 1', u: 'month to save' };
+    if (months < 24) {
+      const m = Math.round(months);
+      return { n: m, u: m === 1 ? 'month to save' : 'months to save' };
+    }
+    const y = months / 12;
+    return { n: y % 1 === 0 ? y.toFixed(0) : y.toFixed(1), u: 'years to save' };
+  }
+
+  function update() {
+    const g = Math.min(Math.max(parseInt(document.getElementById('incomeInput').value) || 35000, 10000), 150000);
+    document.getElementById('incomeSlider').value = g;
+
+    const net = netMonthly(g);
+    const saving = Math.round(net * rate / 100);
+
+    document.getElementById('netLine').innerHTML =
+      'Take-home pay: <span>£' + net.toLocaleString() + '/mo</span> &nbsp;·&nbsp; Monthly saving: <span>£' + saving.toLocaleString() + '</span>';
+
+    const evM = EV_PRICE / saving;
+    const iceM = ICE_PRICE / saving;
+    const diffM = evM - iceM;
+
+    const evF = fmt(evM);
+    const iceF = fmt(iceM);
+    const diffF = fmt(diffM);
+
+    document.getElementById('evNum').textContent = evF.n;
+    document.getElementById('evUnit').textContent = evF.u;
+    document.getElementById('iceNum').textContent = iceF.n;
+    document.getElementById('iceUnit').textContent = iceF.u;
+
+    document.getElementById('insightText').innerHTML =
+      'On your income, the EV takes <span>' + diffF.n + ' ' + diffF.u + '</span> longer to save for than the equivalent petrol car. ' +
+      'Over 3 years of ownership, lower fuel and servicing costs narrow the gap - but the EV total of <span>£49,855</span> still exceeds the ICE total of <span>£34,765</span> by <span>£15,090</span>. ' +
+      'The upfront price gap remains the dominant barrier, not running costs.';
+  }
+
+  document.getElementById('incomeSlider').addEventListener('input', function () {
+    document.getElementById('incomeInput').value = this.value;
+    update();
+  });
+
+  document.getElementById('incomeInput').addEventListener('input', function () {
+    const clamped = Math.min(Math.max(parseInt(this.value) || 10000, 10000), 150000);
+    document.getElementById('incomeSlider').value = clamped;
+    update();
+  });
+
+  document.querySelectorAll('.rbtn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.rbtn').forEach(function (x) { x.classList.remove('on'); });
+      this.classList.add('on');
+      rate = parseInt(this.dataset.r);
+      update();
+    });
+  });
+
+  update();
+</script>
+</body>
+</html>
